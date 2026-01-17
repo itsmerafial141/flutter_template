@@ -1,0 +1,554 @@
+#!/bin/bash
+
+# Farmalite Build Command Wrapper
+# Simple command interface for build operations
+# Usage: ./doit [COMMAND] [OPTIONS]
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+CYAN='\033[0;36m'
+WHITE='\033[1;37m'
+NC='\033[0m'
+
+# Get script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SCRIPTS_DIR="$SCRIPT_DIR"
+
+# Helpers
+get_current_version() {
+    grep "^version:" "$PROJECT_ROOT/pubspec.yaml" | awk '{print $2}'
+}
+
+generate_play_release_notes() {
+    local env="$1"           # dev|staging|production
+    local version
+    version=$(get_current_version)
+
+    # Determine previous Play release tag
+    local prev_tag
+    prev_tag=$(git describe --tags --match "play-${env}-*" --abbrev=0 2>/dev/null || true)
+
+    local changes
+    if [ -n "$prev_tag" ]; then
+        changes=$(git log --pretty=format:"- %h %s" "${prev_tag}"..HEAD 2>/dev/null || true)
+        [ -z "$changes" ] && changes="- No code changes since last Play release."
+    else
+        changes=$(git log -n 20 --pretty=format:"- %h %s" 2>/dev/null || true)
+    fi
+
+    # Compose Play Store friendly notes
+    local notes_dir="$PROJECT_ROOT/release_notes/playstore/${env}"
+    mkdir -p "$notes_dir"
+    local outfile="$notes_dir/${version}.md"
+
+    cat > "$outfile" <<EOF
+Farmalite ${version}
+
+What's new
+
+${changes}
+
+Other
+- Performance and stability improvements.
+EOF
+
+    # Convenience copy at project root
+    cp "$outfile" "$PROJECT_ROOT/release_note.md"
+
+    # Tag this Play release window for future diffs
+    {
+      if ! git rev-parse -q --verify "refs/tags/play-${env}-${version}" >/dev/null; then
+        git tag -a "play-${env}-${version}" -m "Play Store notes ${version} (${env})"
+      fi
+      git tag -f -a "play-${env}-latest" -m "Latest Play Store notes ${version} (${env})" >/dev/null 2>&1 || true
+      remote=$(git remote 2>/dev/null | head -1)
+      [ -z "$remote" ] && remote="origin"
+      git push "$remote" "play-${env}-${version}" >/dev/null 2>&1 || true
+      git push -f "$remote" "play-${env}-latest" >/dev/null 2>&1 || true
+    } || true
+
+    echo -e "${GREEN}✅ Release notes generated:${NC} $outfile"
+    echo -e "${BLUE}📄 Also copied to:${NC} $PROJECT_ROOT/release_note.md"
+}
+
+# Simple YAML parser (alternative to yq)
+parse_yaml_simple() {
+    local yaml_file="$SCRIPT_DIR/build.yaml"
+    local path=$1
+    
+    # Convert dot notation to grep pattern
+    if [[ $path == environments.*.*.* ]]; then
+        local env=$(echo $path | cut -d'.' -f2)
+        local parent=$(echo $path | cut -d'.' -f3)
+        local key=$(echo $path | cut -d'.' -f4)
+        
+        awk "
+        BEGIN { in_envs=0; in_env=0; in_parent=0 }
+        /^environments:/ { in_envs=1; next }
+        /^[a-zA-Z]/ && in_envs && !/^  / { in_envs=0 }
+        in_envs && /^  ${env}:/ { in_env=1; next }
+        in_envs && in_env && /^  [a-zA-Z]/ && !/^    / { in_env=0 }
+        in_envs && in_env && /^    ${parent}:/ { in_parent=1; next }
+        in_envs && in_env && in_parent && /^    [a-zA-Z]/ && !/^      / { in_parent=0 }
+        in_envs && in_env && in_parent && /^      ${key}:/ {
+            gsub(/^      ${key}: */, \"\");
+            gsub(/\"/, \"\");
+            print;
+            exit
+        }
+        " "$yaml_file"
+    elif [[ $path == environments.*.* ]]; then
+        local env=$(echo $path | cut -d'.' -f2)
+        local key=$(echo $path | cut -d'.' -f3)
+        
+        # Find the environment section and extract the key
+        awk "
+        BEGIN { in_env=0; in_envs=0 }
+        /^environments:/ { in_envs=1; next }
+        /^[a-zA-Z]/ && in_envs && !/^  / { in_envs=0 }
+        in_envs && /^  ${env}:/ { in_env=1; next }
+        in_envs && in_env && /^  [a-zA-Z]/ && !/^    / { in_env=0 }
+        in_envs && in_env && /^    ${key}:/ { 
+            gsub(/^    ${key}: */, \"\"); 
+            gsub(/\"/, \"\"); 
+            print; 
+            exit 
+        }
+        " "$yaml_file"
+    elif [[ $path == presets.*.* ]]; then
+        local preset=$(echo $path | cut -d'.' -f2)
+        local key=$(echo $path | cut -d'.' -f3)
+        
+        # Find under presets section
+        awk "
+        BEGIN { in_preset=0; in_presets=0 }
+        /^presets:/ { in_presets=1; next }
+        /^[a-zA-Z]/ && in_presets && !/^  / { in_presets=0 }
+        in_presets && /^  ${preset}:/ { in_preset=1; next }
+        in_presets && in_preset && /^  [a-zA-Z]/ && !/^    / { in_preset=0 }
+        in_presets && in_preset && /^    ${key}:/ { 
+            gsub(/^    ${key}: */, \"\"); 
+            gsub(/\"/, \"\"); 
+            print; 
+            exit 
+        }
+        " "$yaml_file"
+    elif [[ $path == defaults.*.* ]]; then
+        local parent=$(echo $path | cut -d'.' -f2)
+        local key=$(echo $path | cut -d'.' -f3)
+        awk "
+        BEGIN { in_defaults=0; in_parent=0 }
+        /^defaults:/ { in_defaults=1; next }
+        /^[a-zA-Z]/ && in_defaults && !/^  / { in_defaults=0 }
+        in_defaults && /^  ${parent}:/ { in_parent=1; next }
+        in_defaults && in_parent && /^  [a-zA-Z]/ && !/^    / { in_parent=0 }
+        in_defaults && in_parent && /^    ${key}:/ {
+            gsub(/^    ${key}: */, \"\");
+            gsub(/\"/, \"\");
+            print;
+            exit
+        }
+        " "$yaml_file"
+    elif [[ $path == defaults.* ]]; then
+        local key=$(echo $path | cut -d'.' -f2)
+        awk "
+        BEGIN { in_defaults=0 }
+        /^defaults:/ { in_defaults=1; next }
+        /^[a-zA-Z]/ && in_defaults && !/^  / { in_defaults=0 }
+        in_defaults && /^  ${key}:/ { 
+            gsub(/^  ${key}: */, \"\"); 
+            gsub(/\"/, \"\"); 
+            print; 
+            exit 
+        }
+        " "$yaml_file"
+    fi
+}
+
+# Parse YAML configuration
+parse_yaml() {
+    local env=$1
+    local key=$2
+    
+    # Try environment specific first
+    local value=$(parse_yaml_simple "environments.$env.$key")
+    
+    # Fall back to defaults if not found
+    if [ -z "$value" ]; then
+        value=$(parse_yaml_simple "defaults.$key")
+    fi
+    
+    echo "$value"
+}
+
+# Parse preset configuration
+parse_preset() {
+    local preset=$1
+    local key=$2
+    parse_yaml_simple "presets.$preset.$key"
+}
+
+# Check if an array of args contains a flag
+has_flag() {
+    local flag=$1; shift
+    for a in "$@"; do
+        if [ "$a" = "$flag" ]; then return 0; fi
+    done
+    return 1
+}
+
+# Show help
+show_help() {
+    echo -e "${PURPLE}"
+    echo "╔══════════════════════════════════════════════════════════════╗"
+    echo "║                  🚀 Farmalite Build Tool 🚀                ║"
+    echo "║              Simple YAML-based Build Commands              ║"
+    echo "╚══════════════════════════════════════════════════════════════╝"
+    echo -e "${NC}"
+    
+    echo -e "${WHITE}Usage: ./doit [COMMAND] [OPTIONS]${NC}"
+    echo ""
+    
+    echo -e "${YELLOW}🎯 Environment Commands:${NC}"
+    echo -e "${GREEN}  ./doit dev${NC}                    Build dev environment (release; upload disabled by default)"
+    echo -e "${GREEN}  ./doit staging${NC}               Build staging environment"
+    echo -e "${GREEN}  ./doit production${NC}            Build production environment"
+    echo ""
+    
+    echo -e "${YELLOW}🔧 Build Commands with Options:${NC}"
+    echo -e "${BLUE}  ./doit dev --debug${NC}            Build dev in debug mode"
+    echo -e "${BLUE}  ./doit staging --no-firebase${NC}  Build staging without Firebase upload"
+    echo -e "${BLUE}  ./doit production --keep-build${NC} Build production keeping current version"
+    echo ""
+    
+    echo -e "${YELLOW}⚡ Preset Commands:${NC}"
+    echo -e "${CYAN}  ./doit quick-dev${NC}              Quick dev build (debug, no upload, no clean)"
+    echo -e "${CYAN}  ./doit test-build${NC}             Full staging test build"
+    echo -e "${CYAN}  ./doit production-release${NC}     Production release build"
+    echo ""
+    
+    echo -e "${YELLOW}🛠️  Utility Commands:${NC}"
+    echo -e "${WHITE}  ./doit interactive${NC}           Launch interactive build wizard"
+    echo -e "${WHITE}  ./doit config${NC}                Show current build configuration"
+    echo -e "${WHITE}  ./doit status${NC}                Show project build status"
+    echo -e "${WHITE}  ./doit clean${NC}                 Clean project (flutter clean)"
+    echo -e "${WHITE}  ./doit help${NC}                  Show this help message"
+    echo ""
+    
+    echo -e "${YELLOW}📋 Available Options:${NC}"
+    echo "  --debug              Build in debug mode"
+    echo "  --release            Build in release mode (default)"
+    echo "  --no-firebase        Skip Firebase upload"
+    echo "  --no-clean           Skip flutter clean"
+    echo "  --keep-build         Don't increment build number"
+    echo "  --force              Force build even with warnings"
+    echo ""
+    
+    echo -e "${YELLOW}📊 Examples:${NC}"
+    echo -e "${GREEN}  ./doit dev --debug --no-firebase${NC}    # Quick dev build"
+    echo -e "${GREEN}  ./doit staging --release${NC}            # Staging release build"
+    echo -e "${GREEN}  ./doit production --keep-build${NC}      # Production without version bump"
+    echo -e "${GREEN}  ./doit quick-dev${NC}                    # Use preset for quick development"
+}
+
+# Show configuration
+show_config() {
+    echo -e "${CYAN}📋 Current Build Configuration:${NC}"
+    echo ""
+    
+    echo -e "${WHITE}Available Environments:${NC}"
+    echo "  - dev"
+    echo "  - staging"
+    echo "  - production"
+    echo ""
+    
+    echo -e "${WHITE}Available Presets:${NC}"
+    echo "  - quick-dev"
+    echo "  - test-build"
+    echo "  - production-release"
+    echo ""
+    
+    echo -e "${WHITE}Default Settings:${NC}"
+    echo "  Build Mode: $(parse_yaml_simple "defaults.build_mode")"
+    echo "  Upload: $(parse_yaml_simple "defaults.upload")"
+    echo "  Clean: $(parse_yaml_simple "defaults.clean")"
+    echo "  Auto Increment: $(parse_yaml_simple "defaults.auto_increment")"
+}
+
+# Show project status
+show_status() {
+    echo -e "${CYAN}📊 Project Build Status:${NC}"
+    echo ""
+    
+    # Current version
+    local current_version=$(grep "^version:" "$PROJECT_ROOT/pubspec.yaml" | cut -d' ' -f2)
+    echo -e "${WHITE}Current Version:${NC} $current_version"
+    
+    # Check for build directory (it might have been recreated)
+    if [ -d "$PROJECT_ROOT/build/app/outputs/apk" ]; then
+        # Last build info
+        local last_apk=$(find "$PROJECT_ROOT/build/app/outputs/apk" -name "*.apk" -type f 2>/dev/null | head -1)
+        if [ -n "$last_apk" ]; then
+            local apk_size=$(du -h "$last_apk" | cut -f1)
+            local apk_date=$(stat -f "%Sm" -t "%Y-%m-%d %H:%M" "$last_apk" 2>/dev/null || stat -c "%y" "$last_apk" 2>/dev/null | cut -d' ' -f1-2)
+            echo -e "${WHITE}Last Build:${NC} $(basename "$last_apk") (${apk_size})"
+            echo -e "${WHITE}Build Date:${NC} $apk_date"
+        fi
+    else
+        echo -e "${YELLOW}No previous builds found${NC}"
+    fi
+    
+    # Git status
+    echo ""
+    echo -e "${WHITE}Git Status:${NC}"
+    git status --porcelain | head -5 | sed 's/^/  /' || echo "  Clean working directory"
+    
+    # Flutter doctor
+    echo ""
+    echo -e "${WHITE}Flutter Status:${NC}"
+    flutter doctor --version | head -1 | sed 's/^/  /'
+}
+
+# Clean project
+clean_project() {
+    echo -e "${CYAN}🧹 Cleaning project...${NC}"
+    cd "$PROJECT_ROOT"
+    flutter clean
+    echo -e "${GREEN}✅ Project cleaned successfully${NC}"
+}
+
+# Check if environment exists
+check_environment() {
+    local env=$1
+    case $env in
+        dev|staging|production)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+# Check if preset exists
+check_preset() {
+    local preset=$1
+    case $preset in
+        quick-dev|test-build|production-release)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+# Build command with YAML config
+build_with_config() {
+    local command=$1
+    shift
+    local args=("$@")
+    
+    # Check if it's a preset
+    if check_preset "$command"; then
+        echo -e "${CYAN}🎯 Using preset: $command${NC}"
+        
+        # Parse preset configuration
+        local env=$(parse_preset "$command" "environment")
+        local build_mode=$(parse_preset "$command" "build_mode")
+        local upload=$(parse_preset "$command" "upload")
+        local clean=$(parse_preset "$command" "clean")
+        local increment=$(parse_preset "$command" "increment")
+        
+        # Build deploy command
+        local deploy_cmd="$SCRIPT_DIR/deploy.sh $env"
+        
+        # Add preset options
+        [ "$build_mode" = "debug" ] && deploy_cmd="$deploy_cmd --debug"
+        [ "$upload" = "false" ] && deploy_cmd="$deploy_cmd --no-firebase"
+        [ "$clean" = "false" ] && deploy_cmd="$deploy_cmd --skip-clean"
+        [ "$increment" = "false" ] && deploy_cmd="$deploy_cmd --keep-build"
+        
+        echo -e "${BLUE}🚀 Executing: $deploy_cmd${NC}"
+        exec $deploy_cmd
+        
+    elif check_environment "$command"; then
+        # It's an environment
+        echo -e "${CYAN}🎯 Building environment: $command${NC}"
+        
+        # Parse environment configuration
+        local bundle_id=$(parse_yaml "$command" "bundle_id")
+        local group=$(parse_yaml "$command" "group")
+        local config_build_mode=$(parse_yaml "$command" "setup.build_mode")
+        if [ -z "$config_build_mode" ]; then
+            config_build_mode=$(parse_yaml "$command" "build_mode")
+        fi
+        config_build_mode=$(echo "$config_build_mode" | tr '[:upper:]' '[:lower:]')
+        [ -z "$config_build_mode" ] && config_build_mode="release"
+
+        local config_upload=$(parse_yaml "$command" "setup.upload")
+        if [ -z "$config_upload" ]; then
+            config_upload=$(parse_yaml "$command" "upload")
+        fi
+        config_upload=$(echo "$config_upload" | tr '[:upper:]' '[:lower:]')
+        [ -z "$config_upload" ] && config_upload="true"
+
+        local config_clean=$(parse_yaml "$command" "setup.clean")
+        if [ -z "$config_clean" ]; then
+            config_clean=$(parse_yaml "$command" "clean")
+        fi
+        config_clean=$(echo "$config_clean" | tr '[:upper:]' '[:lower:]')
+        [ -z "$config_clean" ] && config_clean="true"
+
+        local config_auto_increment=$(parse_yaml "$command" "setup.auto_increment")
+        if [ -z "$config_auto_increment" ]; then
+            config_auto_increment=$(parse_yaml "$command" "auto_increment")
+        fi
+        config_auto_increment=$(echo "$config_auto_increment" | tr '[:upper:]' '[:lower:]')
+        [ -z "$config_auto_increment" ] && config_auto_increment="true"
+
+        local config_obfuscate=$(parse_yaml "$command" "setup.obfuscate")
+        if [ -z "$config_obfuscate" ]; then
+            config_obfuscate=$(parse_yaml "$command" "obfuscate")
+        fi
+        config_obfuscate=$(echo "$config_obfuscate" | tr '[:upper:]' '[:lower:]')
+        [ -z "$config_obfuscate" ] && config_obfuscate="true"
+        
+        echo -e "${BLUE}📱 Bundle ID: $bundle_id${NC}"
+        echo -e "${BLUE}👥 Group: $group${NC}"
+        
+        # If only release notes requested, generate and exit
+        if has_flag "--release-note" "${args[@]}" && ! has_flag "--aab" "${args[@]}"; then
+            generate_play_release_notes "$command"
+            exit 0
+        fi
+
+        # If AAB requested, build App Bundle directly (obfuscated) for Play Store
+        if has_flag "--aab" "${args[@]}"; then
+            echo -e "${BLUE}📦 Building App Bundle (.aab) for $command${NC}"
+            cd "$PROJECT_ROOT"
+            flutter pub get || true
+            local split_dir="build/symbols/$command"
+            local flutter_cmd=(flutter build appbundle --flavor "$command" --release)
+            if [ "$config_obfuscate" != "false" ]; then
+                mkdir -p "$split_dir"
+                echo -e "${BLUE}🔒 split-debug-info: $split_dir${NC}"
+                flutter_cmd+=(--obfuscate "--split-debug-info=$split_dir")
+            else
+                echo -e "${YELLOW}ℹ️  Obfuscation disabled via setup for $command${NC}"
+            fi
+            set -e
+            "${flutter_cmd[@]}"
+            set +e
+            echo -e "${GREEN}✅ AAB built successfully${NC}"
+            # Optionally generate Play Store release notes
+            if has_flag "--release-note" "${args[@]}"; then
+                generate_play_release_notes "$command"
+            fi
+            exit 0
+        fi
+
+        # Build deploy command
+        local deploy_cmd="$SCRIPT_DIR/deploy.sh $command"
+
+        # Apply defaults from configuration
+        [ "$config_build_mode" = "debug" ] && deploy_cmd="$deploy_cmd --debug"
+        [ "$config_upload" = "false" ] && deploy_cmd="$deploy_cmd --no-firebase"
+        [ "$config_clean" = "false" ] && deploy_cmd="$deploy_cmd --skip-clean"
+        [ "$config_auto_increment" = "false" ] && deploy_cmd="$deploy_cmd --keep-build"
+        [ "$config_obfuscate" = "false" ] && deploy_cmd="$deploy_cmd --skip-obfuscate"
+        
+        # Parse additional arguments
+        for arg in "${args[@]}"; do
+            case $arg in
+                --debug)
+                    deploy_cmd="$deploy_cmd --debug"
+                    ;;
+                --release)
+                    # Release is default, no need to add
+                    ;;
+                --no-firebase)
+                    deploy_cmd="$deploy_cmd --no-firebase"
+                    ;;
+                --no-clean)
+                    deploy_cmd="$deploy_cmd --skip-clean"
+                    ;;
+                --keep-build)
+                    deploy_cmd="$deploy_cmd --keep-build"
+                    ;;
+                --skip-obfuscate)
+                    deploy_cmd="$deploy_cmd --skip-obfuscate"
+                    ;;
+                --obfuscate)
+                    deploy_cmd="$deploy_cmd --obfuscate"
+                    ;;
+                --force)
+                    # Handle force flag if needed
+                    ;;
+                *)
+                    echo -e "${YELLOW}⚠️  Unknown option: $arg${NC}"
+                    ;;
+            esac
+        done
+        
+        echo -e "${BLUE}🚀 Executing: $deploy_cmd${NC}"
+        exec $deploy_cmd
+        
+    else
+        echo -e "${RED}❌ Unknown command or environment: $command${NC}"
+        echo -e "${YELLOW}💡 Available environments: dev, staging, production${NC}"
+        echo -e "${YELLOW}💡 Available presets: quick-dev, test-build, production-release${NC}"
+        echo ""
+        echo -e "${CYAN}Use './doit help' for more information${NC}"
+        exit 1
+    fi
+}
+
+# Main execution
+main() {
+    # Check if no arguments provided
+    if [ $# -eq 0 ]; then
+        show_help
+        exit 0
+    fi
+    
+    # Parse main command
+    case $1 in
+        help|--help|-h)
+            show_help
+            ;;
+        config|--config)
+            show_config
+            ;;
+        status|--status)
+            show_status
+            ;;
+        clean|--clean)
+            clean_project
+            ;;
+        interactive|--interactive)
+            exec "$SCRIPT_DIR/quick-deploy.sh"
+            ;;
+        *)
+            # Build command
+            build_with_config "$@"
+            ;;
+    esac
+}
+
+# Check if build.yaml exists
+if [ ! -f "$SCRIPT_DIR/build.yaml" ]; then
+    echo -e "${RED}❌ build.yaml not found in $SCRIPT_DIR${NC}"
+    echo -e "${YELLOW}💡 Build configuration file is missing${NC}"
+    exit 1
+fi
+
+# Execute main function
+main "$@"

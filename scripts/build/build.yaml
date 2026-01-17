@@ -1,0 +1,75 @@
+# Farmalite Build Configuration
+# Simple YAML-based build commands
+
+project:
+  name: "Farmalite Ecommerce"
+  version: "1.0.0+1"
+  
+# Environment configurations
+environments:
+  dev:
+    app_id: "1:103612487509:android:3da157afb60a6d501d41dc"
+    bundle_id: "id.farmalite.ecommerce.dev"
+    group: "internal"
+    setup:
+      build_mode: release
+      upload: true
+      obfuscate: false
+      auto_increment: true
+      clean: true
+    
+  staging:
+    app_id: "TODO_UPDATE_ANDROID_APP_ID"
+    bundle_id: "id.farmalite.ecommerce.qa"
+    group: "qa-team"
+    setup:
+      build_mode: release
+      upload: true
+      obfuscate: false
+      auto_increment: true
+      clean: true
+    
+  production:
+    app_id: "TODO_UPDATE_ANDROID_APP_ID"
+    bundle_id: "id.farmalite.ecommerce"
+    group: "release-team"
+    setup:
+      build_mode: release
+      upload: true
+      obfuscate: false
+      auto_increment: false
+      clean: true
+
+# Build presets
+presets:
+  quick-dev:
+    environment: dev
+    build_mode: debug
+    upload: false
+    clean: false
+    
+  test-build:
+    environment: staging
+    build_mode: release
+    upload: false
+    clean: true
+    
+  production-release:
+    environment: production
+    build_mode: release
+    upload: false
+    clean: true
+    increment: false
+
+# Firebase configuration
+firebase:
+  project_id: "ecommerce-dev-aa34c"
+  timeout: 600
+
+# Default settings
+defaults:
+  build_mode: release
+  upload: true
+  clean: true
+  auto_increment: true
+  obfuscate: false

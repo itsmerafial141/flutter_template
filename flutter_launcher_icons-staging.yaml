@@ -1,0 +1,8 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/images/png/logo_staging.png"
+  image_path_ios: "assets/images/png/logo_staging.png"
+  adaptive_icon_background: "assets/images/png/logo_background.png"
+  adaptive_icon_foreground: "assets/images/png/logo_staging.png"
