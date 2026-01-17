@@ -1,7 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
-import "package:dluang/configs/colors/app_color.dart";
 import "package:flutter/cupertino.dart";
+import "package:flutter_template/configs/colors/app_color.dart";
 import "package:permission_handler/permission_handler.dart";
 
 /// Enum untuk tipe-tipe permission yang tersedia di aplikasi

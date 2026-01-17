@@ -1,4 +1,4 @@
-import "package:dluang/shared/enums/permission_type.dart";
+import "package:flutter_template/shared/enums/permission_type.dart";
 import "package:get/get.dart";
 import "package:permission_handler/permission_handler.dart";
 

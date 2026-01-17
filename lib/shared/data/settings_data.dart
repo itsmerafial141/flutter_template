@@ -1,5 +1,5 @@
-import "package:dluang/shared/services/hive_service.dart";
 import "package:flutter/material.dart";
+import "package:flutter_template/shared/services/hive_service.dart";
 import "package:hive_ce/hive_ce.dart";
 
 /// Abstraction for settings storage to enable testing/mocking.

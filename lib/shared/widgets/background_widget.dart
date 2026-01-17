@@ -1,5 +1,5 @@
-import "package:dluang/configs/colors/app_color.dart";
 import "package:flutter/material.dart";
+import "package:flutter_template/configs/colors/app_color.dart";
 
 class _GradientBackground extends Background {
   final List<double>? stops;

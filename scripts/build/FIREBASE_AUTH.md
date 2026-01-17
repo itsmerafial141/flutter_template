@@ -106,7 +106,7 @@ Jika Anda sering bekerja dengan multiple Firebase projects:
 ### Setup Per-Project Token:
 ```bash
 # Farmalite project
-export FARMALITE_FIREBASE_TOKEN="1//token-for-farmalite"
+export FARMALITE_FIREBASE_TOKEN="1//token-for-flutter_template"
 
 # Other project
 export OTHER_PROJECT_TOKEN="1//token-for-other"

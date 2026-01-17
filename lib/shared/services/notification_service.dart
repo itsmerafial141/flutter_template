@@ -4,12 +4,12 @@ import "dart:convert";
 import "dart:developer";
 import "dart:io";
 
-import "package:dluang/shared/services/data_service.dart";
-import "package:dluang/shared/services/local_notifications_service.dart";
-import "package:dluang/shared/services/notification_permissions_service.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter_local_notifications/flutter_local_notifications.dart";
+import "package:flutter_template/shared/services/data_service.dart";
+import "package:flutter_template/shared/services/local_notifications_service.dart";
+import "package:flutter_template/shared/services/notification_permissions_service.dart";
 import "package:get/get.dart";
 
 /// Top-level background handler required by firebase_messaging.

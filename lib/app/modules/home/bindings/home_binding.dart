@@ -1,4 +1,4 @@
-import "package:dluang/shared/bindings/app_binding.dart";
+import "package:flutter_template/shared/bindings/app_binding.dart";
 
 class HomeBinding extends AppBindings {
   @override

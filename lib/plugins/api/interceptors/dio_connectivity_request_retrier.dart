@@ -2,7 +2,7 @@ import "dart:async";
 
 import "package:connectivity_plus/connectivity_plus.dart";
 import "package:dio/dio.dart";
-import "package:dluang/shared/extensions/future_extension.dart";
+import "package:flutter_template/shared/extensions/future_extension.dart";
 
 /// Dio Connectivity Request Retrier
 /// This class is responsible for retrying failed requests when the device

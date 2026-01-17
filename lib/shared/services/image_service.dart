@@ -1,6 +1,6 @@
 import "dart:io";
 
-import "package:dluang/shared/services/image_compress_service.dart";
+import "package:flutter_template/shared/services/image_compress_service.dart";
 import "package:get/get.dart";
 import "package:image_picker/image_picker.dart";
 import "package:path/path.dart" as p;

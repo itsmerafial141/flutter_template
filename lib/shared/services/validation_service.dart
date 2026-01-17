@@ -1,4 +1,4 @@
-import "package:dluang/shared/const/app_reg_exp.dart";
+import "package:flutter_template/shared/const/app_reg_exp.dart";
 
 class ValidationService {
   ValidationService._();

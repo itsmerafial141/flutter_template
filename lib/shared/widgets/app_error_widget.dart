@@ -1,9 +1,9 @@
-import "package:dluang/configs/config.dart";
-import "package:dluang/shared/enums/flavors.dart";
-import "package:dluang/shared/services/dialog_service.dart";
-import "package:dluang/shared/services/snackbar_service.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:flutter_template/configs/config.dart";
+import "package:flutter_template/shared/enums/flavors.dart";
+import "package:flutter_template/shared/services/dialog_service.dart";
+import "package:flutter_template/shared/services/snackbar_service.dart";
 import "package:get/get.dart";
 
 class AppErrorView extends StatelessWidget {

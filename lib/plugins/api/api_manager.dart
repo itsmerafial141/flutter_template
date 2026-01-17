@@ -3,13 +3,13 @@
 
 import "package:connectivity_plus/connectivity_plus.dart";
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/api_config.dart";
-import "package:dluang/plugins/api/app_dio.dart";
-import "package:dluang/plugins/api/dio_mixin.dart";
-import "package:dluang/plugins/api/interceptors/dio_connectivity_request_retrier.dart";
-import "package:dluang/plugins/api/interceptors/refresh_token_interceptor.dart";
-import "package:dluang/plugins/api/interceptors/retry_interceptor.dart";
-import "package:dluang/shared/enums/flavors.dart";
+import "package:flutter_template/plugins/api/api_config.dart";
+import "package:flutter_template/plugins/api/app_dio.dart";
+import "package:flutter_template/plugins/api/dio_mixin.dart";
+import "package:flutter_template/plugins/api/interceptors/dio_connectivity_request_retrier.dart";
+import "package:flutter_template/plugins/api/interceptors/refresh_token_interceptor.dart";
+import "package:flutter_template/plugins/api/interceptors/retry_interceptor.dart";
+import "package:flutter_template/shared/enums/flavors.dart";
 
 /// Main class for managing API requests
 class ApiManager {

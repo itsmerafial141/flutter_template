@@ -1,3 +1,79 @@
 {
-  "dart.flutterSdkPath": ".fvm/versions/3.35.5"
+  "dart.flutterSdkPath": ".fvm/versions/3.35.5",
+  "workbench.iconTheme": "vscode-icons",
+  "redhat.telemetry.enabled": true,
+  "files.autoSave": "afterDelay",
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit",
+  },
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.rulers": [100],
+    "editor.selectionHighlight": false,
+    "editor.tabCompletion": "onlySnippets",
+    "editor.wordBasedSuggestions": "off",
+  },
+  "conventionalCommits.showNewVersionNotes": false,
+  "kotlin.languageServer.enabled": false,
+  "kotlin.debugAdapter.enabled": false,
+  "[xml]": {
+    "editor.defaultFormatter": "redhat.vscode-xml",
+  },
+  "ai-commit.AI_COMMIT_SYSTEM_PROMPT": "Generate a raw English Conventional Commit: <type>(scope): <description>, using a lowercase imperative message.",
+  "workbench.startupEditor": "none",
+  "[swift]": {
+    "editor.defaultFormatter": "swiftlang.swift-vscode",
+  },
+  "git.confirmSync": false,
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[dockercompose]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+  "git.replaceTagsWhenPull": true,
+  "makefile.configureOnOpen": false,
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.jar": "default",
+  },
+  "dart.debugExternalPackageLibraries": false,
+  "dart.debugSdkLibraries": false,
+  "gitlens.ai.model": "vscode",
+  "gitlens.ai.vscode.model": "copilot:gpt-4.1",
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "prettier.configPath": ".prettierrc.js",
+  "git.openRepositoryInParentFolders": "never",
+  "editor.accessibilitySupport": "off",
+  "dart.devToolsLocation": {
+    "default": "beside",
+    "inspector": "sidebar",
+  },
+  "editor.defaultFormatter": "vivaxy.vscode-conventional-commits",
+  "editor.defaultFoldingRangeProvider": "vivaxy.vscode-conventional-commits",
+  "notebook.defaultFormatter": "vivaxy.vscode-conventional-commits",
+  "claudeCode.selectedModel": "default",
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "dart.lineLength": 100, 
 }

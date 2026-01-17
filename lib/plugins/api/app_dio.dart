@@ -1,10 +1,10 @@
 import "dart:convert";
 
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/api_config.dart";
-import "package:dluang/plugins/api/api_manager.dart";
-import "package:dluang/plugins/api/dio_mixin.dart";
 import "package:fast_rsa/fast_rsa.dart";
+import "package:flutter_template/plugins/api/api_config.dart";
+import "package:flutter_template/plugins/api/api_manager.dart";
+import "package:flutter_template/plugins/api/dio_mixin.dart";
 
 class AppDio extends AppDioMixin {
   final Dio dio;

@@ -1,6 +1,6 @@
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/api_manager.dart";
-import "package:dluang/plugins/api/interceptors/api_interceptor.dart";
+import "package:flutter_template/plugins/api/api_manager.dart";
+import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
 
 /// Token Interceptor
 /// This class handles authentication token management by adding the token

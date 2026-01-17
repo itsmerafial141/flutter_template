@@ -1,4 +1,4 @@
-import "package:dluang/configs/config.dart";
+import "package:flutter_template/configs/config.dart";
 import "package:get/get.dart";
 
 class TransalateModel {

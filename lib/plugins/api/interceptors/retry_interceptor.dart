@@ -1,7 +1,7 @@
 import "dart:io";
 
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/interceptors/dio_connectivity_request_retrier.dart";
+import "package:flutter_template/plugins/api/interceptors/dio_connectivity_request_retrier.dart";
 
 /// Retry Interceptor
 /// This class handles automatic retrying of failed network requests

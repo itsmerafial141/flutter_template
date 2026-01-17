@@ -2,10 +2,10 @@ import "dart:convert";
 import "dart:developer";
 
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/api_manager.dart";
-import "package:dluang/plugins/api/api_security.dart";
-import "package:dluang/plugins/api/interceptors/api_interceptor.dart";
 import "package:fast_rsa/fast_rsa.dart";
+import "package:flutter_template/plugins/api/api_manager.dart";
+import "package:flutter_template/plugins/api/api_security.dart";
+import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
 
 /// Security Interceptor
 /// This class handles API response security by verifying signatures

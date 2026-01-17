@@ -3,9 +3,9 @@
 import "dart:async";
 
 import "package:dio/dio.dart";
-import "package:dluang/plugins/api/api_security.dart";
-import "package:dluang/plugins/api/enums/header_type.dart";
-import "package:dluang/plugins/api/interceptors/api_interceptor.dart";
+import "package:flutter_template/plugins/api/api_security.dart";
+import "package:flutter_template/plugins/api/enums/header_type.dart";
+import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
 
 /// Configuration class for  API
 /// Extends Dio's BaseOptions to provide default configurations

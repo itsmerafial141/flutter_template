@@ -1,16 +1,11 @@
-// ignore_for_file: constant_identifier_names
-
-// import "package:farmalite_ecommerce/configs/firebase_options/firebase_options.dart";
-// import "package:farmalite_ecommerce/configs/firebase_options/firebase_options_dev.dart";
-// import "package:farmalite_ecommerce/configs/firebase_options/firebase_options_staging.dart";
-import "package:dluang/configs/config.dart";
-import "package:dluang/configs/env/env_dev.dart";
-import "package:dluang/configs/env/env_production.dart";
-import "package:dluang/configs/env/env_staging.dart";
-import "package:dluang/configs/firebase_options/firebase_options.dart";
-import "package:dluang/configs/firebase_options/firebase_options_dev.dart";
-import "package:dluang/configs/firebase_options/firebase_options_staging.dart";
 import "package:flutter/services.dart";
+import "package:flutter_template/configs/config.dart";
+import "package:flutter_template/configs/env/env_dev.dart";
+import "package:flutter_template/configs/env/env_production.dart";
+import "package:flutter_template/configs/env/env_staging.dart";
+import "package:flutter_template/configs/firebase_options/firebase_options.dart";
+import "package:flutter_template/configs/firebase_options/firebase_options_dev.dart";
+import "package:flutter_template/configs/firebase_options/firebase_options_staging.dart";
 
 enum Flavor {
   DEV(
@@ -63,9 +58,9 @@ enum Flavor {
 
   String get baseUrl {
     return switch (this) {
-      Flavor.DEV => "EnvDev.baseUrl",
-      Flavor.STAGING => "EnvStaging.baseUrl",
-      Flavor.PRODUCTION => "EnvProduction.baseUrl",
+      Flavor.DEV => "https://pipo.my.id",
+      Flavor.STAGING => "https://pipo.my.id",
+      Flavor.PRODUCTION => "https://pipo.my.id",
     };
   }
 

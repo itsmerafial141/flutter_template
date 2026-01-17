@@ -17,7 +17,7 @@ import "package:flutter/services.dart";
 class Config {
   Config._();
 
-  static String _name = "Dluang";
+  static String _name = "flutter_template";
 
   /// App brand name (e.g., "Recolite")
   static String get name => _name;

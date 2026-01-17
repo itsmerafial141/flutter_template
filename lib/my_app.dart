@@ -1,15 +1,15 @@
-import "package:dluang/app/modules/splash/bindings/splash_binding.dart";
-import "package:dluang/app/routes/app_pages.dart";
-import "package:dluang/configs/config.dart";
-import "package:dluang/configs/themes/app_theme.dart";
-import "package:dluang/configs/themes/theme_manager.dart";
-import "package:dluang/shared/enums/flavors.dart";
-import "package:dluang/shared/translations/app_translations.dart";
 import "package:flutter/cupertino.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:flutter_template/app/modules/splash/bindings/splash_binding.dart";
+import "package:flutter_template/app/routes/app_pages.dart";
+import "package:flutter_template/configs/config.dart";
+import "package:flutter_template/configs/themes/app_theme.dart";
+import "package:flutter_template/configs/themes/theme_manager.dart";
+import "package:flutter_template/shared/enums/flavors.dart";
+import "package:flutter_template/shared/translations/app_translations.dart";
 import "package:get/get.dart";
 
 class MyApp extends StatefulWidget {

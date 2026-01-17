@@ -1,5 +1,5 @@
-import "package:dluang/shared/data/settings_data.dart";
-import "package:dluang/shared/services/hive_service.dart";
+import "package:flutter_template/shared/data/settings_data.dart";
+import "package:flutter_template/shared/services/hive_service.dart";
 import "package:get/get.dart";
 
 class DataService extends GetxService {

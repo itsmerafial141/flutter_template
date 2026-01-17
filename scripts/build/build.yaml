@@ -9,7 +9,7 @@ project:
 environments:
   dev:
     app_id: "1:103612487509:android:3da157afb60a6d501d41dc"
-    bundle_id: "id.farmalite.ecommerce.dev"
+    bundle_id: "id.flutter.template.dev"
     group: "internal"
     setup:
       build_mode: release
@@ -20,7 +20,7 @@ environments:
     
   staging:
     app_id: "TODO_UPDATE_ANDROID_APP_ID"
-    bundle_id: "id.farmalite.ecommerce.qa"
+    bundle_id: "id.flutter.template.qa"
     group: "qa-team"
     setup:
       build_mode: release
@@ -31,7 +31,7 @@ environments:
     
   production:
     app_id: "TODO_UPDATE_ANDROID_APP_ID"
-    bundle_id: "id.farmalite.ecommerce"
+    bundle_id: "id.flutter.template"
     group: "release-team"
     setup:
       build_mode: release

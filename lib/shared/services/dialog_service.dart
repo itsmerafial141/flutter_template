@@ -1,9 +1,9 @@
 import "dart:ui";
 
-import "package:dluang/configs/fonts/app_fonts.dart";
 import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:flutter_template/configs/fonts/app_fonts.dart";
 import "package:get/get.dart";
 
 class DialogService extends GetxService {

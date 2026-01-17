@@ -6,17 +6,16 @@ import "package:hive_ce_flutter/hive_ce_flutter.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 class HiveService extends GetxService {
-  static final HiveService _instance = HiveService._internal();
-  factory HiveService() => _instance;
-  HiveService._internal();
-
-  static HiveService get instance => _instance;
+  static HiveService get instance {
+    if (Get.isRegistered()) return Get.find();
+    return Get.put(HiveService(), permanent: true);
+  }
 
   late final Box user;
   late final Box config;
   final String userBoxName = "user";
   final String configBoxName = "config";
-  final String secureKey = "farmalite";
+  final String secureKey = "flutter_template";
 
   Future<HiveService> initialize() async {
     try {

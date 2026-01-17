@@ -756,7 +756,7 @@ show_summary() {
 
         if [ "${SENTRY_PROGUARD_UPLOADED}" = "success" ]; then
             echo -e "${WHITE}   $step_num. Verify ProGuard mapping in Sentry dashboard:${NC}"
-            echo -e "${WHITE}      → https://sentry.io/organizations/farmalite-au/projects/farmalite-ecommerce-mobile/settings/proguard/${NC}"
+            echo -e "${WHITE}      → https://sentry.io/organizations/flutter_template-au/projects/flutter_template-ecommerce-mobile/settings/proguard/${NC}"
             step_num=$((step_num + 1))
             echo -e "${WHITE}   $step_num. Error logs will be automatically deobfuscated${NC}"
             step_num=$((step_num + 1))

@@ -3,23 +3,24 @@
 import "dart:async";
 import "dart:developer";
 
-import "package:dluang/configs/config.dart";
-import "package:dluang/configs/themes/theme_manager.dart";
-import "package:dluang/my_app.dart";
-import "package:dluang/plugins/api/api_config.dart";
-import "package:dluang/plugins/api/api_manager.dart";
-import "package:dluang/plugins/api/api_security.dart";
-import "package:dluang/shared/bindings/global_binding.dart";
-import "package:dluang/shared/enums/flavors.dart";
-import "package:dluang/shared/helpers/system_ui_helper.dart";
-import "package:dluang/shared/services/data_service.dart";
-import "package:dluang/shared/services/notification_service.dart";
-import "package:dluang/shared/widgets/app_error_widget.dart";
 import "package:firebase_analytics/firebase_analytics.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:flutter_template/configs/config.dart";
+import "package:flutter_template/configs/themes/theme_manager.dart";
+import "package:flutter_template/my_app.dart";
+import "package:flutter_template/plugins/api/api_config.dart";
+import "package:flutter_template/plugins/api/api_manager.dart";
+import "package:flutter_template/plugins/api/api_security.dart";
+import "package:flutter_template/shared/bindings/global_binding.dart";
+import "package:flutter_template/shared/enums/flavors.dart";
+import "package:flutter_template/shared/helpers/system_ui_helper.dart";
+import "package:flutter_template/shared/services/data_service.dart";
+import "package:flutter_template/shared/services/hive_service.dart";
+import "package:flutter_template/shared/services/notification_service.dart";
+import "package:flutter_template/shared/widgets/app_error_widget.dart";
 import "package:get/get.dart";
 
 /// Firebase Messaging background handler (must be top-level function)
@@ -54,6 +55,7 @@ void main() {
 }
 
 FutureOr<void> _appRunner() async {
+  await HiveService.instance.initialize();
   Get.put(GlobalBinding(), permanent: true);
   await ApiManager.initialize(
     config: ApiConfig(

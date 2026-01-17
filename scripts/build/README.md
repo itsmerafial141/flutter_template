@@ -65,15 +65,15 @@ Jika Anda kerja dengan multiple Firebase projects:
 
 ```bash
 # Setup Farmalite token
-echo "1//farmalite-token" > .firebase-token
+echo "1//flutter_template-token" > .firebase-token
 
 # Saat mau switch ke project lain, rename file
-mv .firebase-token .firebase-token.farmalite
+mv .firebase-token .firebase-token.flutter_template
 echo "1//other-project-token" > .firebase-token
 
 # Switch balik
 mv .firebase-token .firebase-token.other
-mv .firebase-token.farmalite .firebase-token
+mv .firebase-token.flutter_template .firebase-token
 ```
 
 **Atau gunakan environment variable:**
@@ -83,7 +83,7 @@ mv .firebase-token.farmalite .firebase-token
 export FIREBASE_TOKEN="1//your-token-here"
 
 # Atau set sementara per session
-export FIREBASE_TOKEN="1//farmalite-token"
+export FIREBASE_TOKEN="1//flutter_template-token"
 ./scripts/build/deploy.sh dev
 ```
 
