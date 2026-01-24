@@ -34,7 +34,7 @@ class AppService extends GetxService {
       final s = FlavorService();
       return s.init();
     });
-    // Initialize services that don't depend on Firebase
+    // Initialize services that don't depend on Firebase or Hive
     await Future.wait([
       Get.putAsync<ConnectivityService>(() async {
         final s = ConnectivityService();
@@ -55,13 +55,18 @@ class AppService extends GetxService {
           ),
         );
       }),
-      Get.putAsync<ThemeService>(() async {
-        final s = ThemeService();
-        return s.init();
-      }),
     ]);
 
-    // Initialize Firebase first (required by Analytics and NotificationService)
+    // Initialize DataService after HiveService (depends on Hive)
+    Get.put(DataService(), permanent: true);
+
+    // Initialize ThemeService after DataService (depends on DataService for stored theme)
+    await Get.putAsync<ThemeService>(() async {
+      final s = ThemeService();
+      return s.init();
+    });
+
+    // Initialize Firebase (required by Analytics and NotificationService)
     await Firebase.initializeApp(options: FlavorService.find.value.firebaseOptions.currentPlatform);
 
     // Initialize Firebase-dependent services
@@ -72,8 +77,8 @@ class AppService extends GetxService {
         return s.init();
       }),
     ]);
-    // Initialize other services that depend on AppService here
-    Get.put(DataService(), permanent: true);
+
+    // Initialize remaining services
     Get.put(DialogService(), permanent: true);
     Get.put(SnackbarService(), permanent: true);
 

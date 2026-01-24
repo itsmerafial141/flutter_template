@@ -108,13 +108,13 @@ class ApiService extends GetxService {
   }
 
   /// Returns a list of default interceptors
-  static List<Interceptor> get _defaultInterceptor {
+  List<Interceptor> get _defaultInterceptor {
     return [
       // SecurityInterceptor(),
       // TokenInterceptor(),
       RefreshTokenInterceptor(),
       RetryInterceptor(
-        requestRetrier: DioConnectivityRequestRetrier(dio: find.dio, connectivity: Connectivity()),
+        requestRetrier: DioConnectivityRequestRetrier(dio: dio, connectivity: Connectivity()),
       ),
       // LoggerInterceptor(),
     ];
@@ -128,7 +128,7 @@ class ApiService extends GetxService {
   /// **Returns:**
   /// - A new instance of Dio with the provided configuration.
   Dio defaultDioInstance([String? baseUrl]) {
-    return Dio(find.config);
+    return Dio(config);
   }
 
   /// Ensures the API Manager is initialized before use
