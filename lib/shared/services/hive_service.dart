@@ -6,10 +6,8 @@ import "package:hive_ce_flutter/hive_ce_flutter.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 class HiveService extends GetxService {
-  static HiveService get instance {
-    if (Get.isRegistered()) return Get.find();
-    return Get.put(HiveService(), permanent: true);
-  }
+  static bool get isRegistered => Get.isRegistered<HiveService>();
+  static HiveService get find => Get.find<HiveService>();
 
   late final Box user;
   late final Box config;
@@ -17,7 +15,7 @@ class HiveService extends GetxService {
   final String configBoxName = "config";
   final String secureKey = "flutter_template";
 
-  Future<HiveService> initialize() async {
+  Future<HiveService> init() async {
     try {
       log("--------------Hive is start initialize--------------", name: "HIVE");
       await Hive.initFlutter();
@@ -44,8 +42,8 @@ class HiveService extends GetxService {
 
   Future<Box> _initializeBox({required String boxName}) async {
     late Box box;
-    if (Hive.isBoxOpen(userBoxName)) {
-      box = Hive.box(userBoxName);
+    if (Hive.isBoxOpen(boxName)) {
+      box = Hive.box(boxName);
     } else {
       box = await Hive.openBox(boxName, encryptionCipher: await _encryptionCipher());
     }

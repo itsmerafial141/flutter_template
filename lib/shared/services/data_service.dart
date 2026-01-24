@@ -21,6 +21,6 @@ class DataService extends GetxService {
   /// Clears all data from the user's Hive box.
   /// This is intended to be used during a logout process.
   Future<void> logout() async {
-    await HiveService.instance.user.clear();
+    await HiveService.find.user.clear();
   }
 }

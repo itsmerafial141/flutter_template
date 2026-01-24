@@ -1,8 +1,8 @@
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_template/configs/config.dart";
-import "package:flutter_template/shared/enums/flavors.dart";
 import "package:flutter_template/shared/services/dialog_service.dart";
+import "package:flutter_template/shared/services/flavor_servce.dart";
 import "package:flutter_template/shared/services/snackbar_service.dart";
 import "package:get/get.dart";
 
@@ -88,7 +88,7 @@ class AppErrorView extends StatelessWidget {
                               style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                             ),
                           ),
-                        if (hasDebugInfo && !Flavors.i.value.isProduction) ...[
+                        if (hasDebugInfo && !FlavorService.find.value.isProduction) ...[
                           const SizedBox(height: 24),
                           _ErrorDetailsSection(debugInfo: debugInfo, isDebugBuild: isDebugBuild),
                         ],
@@ -98,7 +98,7 @@ class AppErrorView extends StatelessWidget {
                           runSpacing: 12,
                           alignment: WrapAlignment.center,
                           children: [
-                            if (hasDebugInfo && !Flavors.i.value.isProduction)
+                            if (hasDebugInfo && !FlavorService.find.value.isProduction)
                               OutlinedButton.icon(
                                 icon: const Icon(Icons.copy_all_outlined, size: 18),
                                 label: const Text("Salin detail"),
@@ -129,7 +129,7 @@ class AppErrorView extends StatelessWidget {
   }
 
   Future<void> _openReportDialog(String debugInfo) {
-    return DialogService.instance.showTextInputDialog(
+    return DialogService.find.showTextInputDialog(
       title: "Laporkan Kendala",
       hintText: "Ceritakan kendala yang Anda alami",
       onSubmit: (value) {

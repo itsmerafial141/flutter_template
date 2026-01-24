@@ -10,16 +10,16 @@ import "package:flutter/services.dart";
 /// await Config.initialize();
 ///
 /// // Access brand values anywhere
-/// Text(Config.name);  // "Recolite"
-/// Text("${Config.name} Care");  // "Recolite Care"
-/// Text("Member ${Config.name}+");  // "Member Recolite+"
+/// Text(Config.name);  // "App"
+/// Text("${Config.name} Care");  // "App Care"
+/// Text("Member ${Config.name}+");  // "Member App+"
 /// ```
 class Config {
   Config._();
 
   static String _name = "flutter_template";
 
-  /// App brand name (e.g., "Recolite")
+  /// App brand name (e.g., "App")
   static String get name => _name;
 
   /// Initialize config from JSON asset

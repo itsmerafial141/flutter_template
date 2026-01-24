@@ -9,6 +9,7 @@ import "package:flutter_template/configs/config.dart";
 import "package:flutter_template/configs/themes/app_theme.dart";
 import "package:flutter_template/configs/themes/theme_manager.dart";
 import "package:flutter_template/shared/enums/flavors.dart";
+import "package:flutter_template/shared/services/flavor_servce.dart";
 import "package:flutter_template/shared/translations/app_translations.dart";
 import "package:get/get.dart";
 
@@ -24,13 +25,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    ThemeManager.instance.addListener(_themeListener);
+    ThemeService.find.addListener(_themeListener);
   }
 
   @override
   void dispose() {
     super.dispose();
-    ThemeManager.instance.removeListener(_themeListener);
+    ThemeService.find.removeListener(_themeListener);
     WidgetsBinding.instance.removeObserver(this);
   }
 
@@ -38,7 +39,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() {
     super.didChangePlatformBrightness();
     // Force rebuild when system brightness changes
-    if (ThemeManager.instance.themeMode == ThemeMode.system) {
+    if (ThemeService.find.themeMode == ThemeMode.system) {
       _themeListener();
     }
   }
@@ -78,7 +79,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       initialBinding: SplashBinding(),
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeManager.instance.themeMode,
+      themeMode: ThemeService.find.themeMode,
       defaultTransition: Transition.native,
       getPages: AppPages.routes,
       localizationsDelegates: _getLocalizationsDelegates(),
@@ -96,7 +97,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   Widget _buildFlavoredApp(Widget child) {
-    return switch (Flavors.i.value) {
+    return switch (FlavorService.find.value) {
       Flavor.DEV => _buildBanner("Dev", Colors.yellow[700]!, child),
       Flavor.STAGING => _buildBanner("Staging", Colors.green[700]!, child),
       _ => child,

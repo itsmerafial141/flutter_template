@@ -4,12 +4,8 @@ import "package:flutter/material.dart";
 import "package:flutter_template/shared/services/data_service.dart";
 import "package:get/get.dart";
 
-class ThemeManager with ChangeNotifier {
-  static ThemeManager instance = ThemeManager._();
-
-  ThemeManager._() {
-    // Defer storage loading to after Hive initialization (see main.dart)
-  }
+class ThemeService extends GetxService with ChangeNotifier {
+  static ThemeService get find => Get.find<ThemeService>();
 
   ThemeMode _themeMode = ThemeMode.light;
   final bool _initialized = false;
@@ -85,8 +81,9 @@ class ThemeManager with ChangeNotifier {
   }
 
   /// Force reload theme from storage
-  Future<void> reloadFromStorage() async {
+  Future<ThemeService> init() async {
     await _loadThemeFromStorage();
+    return this;
   }
 
   /// Get current effective theme mode (resolving system theme)

@@ -26,7 +26,7 @@ abstract class ISettingsData {
 }
 
 class SettingsData implements ISettingsData {
-  final Box<dynamic> _userBox = HiveService.instance.user;
+  final Box<dynamic> _userBox = HiveService.find.user;
 
   static const String _notificationsKey = "settings_notifications_enabled";
   static const String _reminderIntervalKey = "settings_progress_reminder_minutes";

@@ -12,21 +12,11 @@ import "package:flutter_template/shared/services/local_notifications_service.dar
 import "package:flutter_template/shared/services/notification_permissions_service.dart";
 import "package:get/get.dart";
 
-/// Top-level background handler required by firebase_messaging.
-@pragma("vm:entry-point")
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Ensure plugin is initialized before showing notifications in background
-  await NotificationService.instance.initialize();
-  // Avoid duplicate notifications in background when the system already displays one
-  if (message.notification == null) {
-    NotificationService.instance.handleMessage(message);
-  }
-}
-
 /// NotificationService centralizes FCM handling and local notifications.
+/// Note: Background handler is defined in main.dart as it runs in separate isolate
+/// where GetX services are not available.
 class NotificationService extends GetxService {
-  NotificationService._internal();
-  static final NotificationService instance = NotificationService._internal();
+  static NotificationService get find => Get.find();
 
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
@@ -39,10 +29,10 @@ class NotificationService extends GetxService {
   final Set<String> _processedMessageIds = {};
   static const int _maxProcessedMessages = 100; // Keep last 100 message IDs
 
-  Future<void> initialize() async {
+  Future<NotificationService> init() async {
     if (_initialized) {
       log("--------------Notification is already initialize--------------", name: "NOTIFICATION");
-      return;
+      return this;
     }
     try {
       log("--------------Notification is start initialize--------------", name: "NOTIFICATION");
@@ -68,9 +58,8 @@ class NotificationService extends GetxService {
         sound: true,
       );
 
-      // Listeners
+      // Listeners (background handler is registered in main.dart)
       FirebaseMessaging.onMessage.listen(handleMessage);
-      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       FirebaseMessaging.onMessageOpenedApp.listen(handleMessageOpenedApp);
 
       // Token bootstrap + refresh
@@ -111,6 +100,7 @@ class NotificationService extends GetxService {
         "--------------Notification is successfully initialize--------------",
         name: "NOTIFICATION",
       );
+      return this;
     } catch (e, s) {
       log(e.toString(), name: "NOTIFICATION ERROR");
       log(s.toString(), name: "NOTIFICATION STACK TRACE");

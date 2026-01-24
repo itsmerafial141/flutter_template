@@ -5,7 +5,7 @@ import "package:flutter/foundation.dart";
 import "package:get/get.dart";
 
 class ConnectivityService extends GetxService {
-  static ConnectivityService get instance => Get.find<ConnectivityService>();
+  static ConnectivityService get find => Get.find<ConnectivityService>();
   final Connectivity _connectivity = Connectivity();
 
   final RxBool _isConnected = false.obs;
@@ -13,11 +13,10 @@ class ConnectivityService extends GetxService {
 
   bool get isConnected => _isConnected.value;
 
-  @override
-  void onInit() {
-    super.onInit();
-    _checkInitialConnection();
+  Future<ConnectivityService> init() async {
+    await _checkInitialConnection();
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    return this;
   }
 
   @override

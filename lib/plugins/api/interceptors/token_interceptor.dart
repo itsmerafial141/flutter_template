@@ -1,6 +1,6 @@
 import "package:dio/dio.dart";
-import "package:flutter_template/plugins/api/api_manager.dart";
 import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
+import "package:flutter_template/shared/services/api_service.dart";
 
 /// Token Interceptor
 /// This class handles authentication token management by adding the token
@@ -10,7 +10,7 @@ import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
 /// to API request headers.
 class TokenInterceptor extends Interceptor {
   /// Retrieves the API interceptor configuration from  API Manager.
-  ApiInterceptor? config = ApiManager.instance.config?.configureInterceptor;
+  ApiInterceptor? config = ApiService.find.config?.configureInterceptor;
 
   /// Intercepts outgoing requests and attaches the authentication token.
   ///
@@ -29,8 +29,8 @@ class TokenInterceptor extends Interceptor {
     var hasTokenKey = tokenHeader.isNotEmpty;
 
     // Check if a token exists and append it to the request headers
-    if (ApiManager.getToken.isNotEmpty && !hasTokenKey) {
-      options.headers.addAll(<String, dynamic>{_tokenKey: "Bearer ${ApiManager.getToken}"});
+    if (ApiService.getToken.isNotEmpty && !hasTokenKey) {
+      options.headers.addAll(<String, dynamic>{_tokenKey: "Bearer ${ApiService.getToken}"});
     }
 
     // Trigger the configured onRequestToken callback if available

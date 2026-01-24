@@ -3,8 +3,8 @@ import "dart:convert";
 import "package:dio/dio.dart";
 import "package:fast_rsa/fast_rsa.dart";
 import "package:flutter_template/plugins/api/api_config.dart";
-import "package:flutter_template/plugins/api/api_manager.dart";
 import "package:flutter_template/plugins/api/dio_mixin.dart";
+import "package:flutter_template/shared/services/api_service.dart";
 
 class AppDio extends AppDioMixin {
   final Dio dio;
@@ -21,7 +21,7 @@ class AppDio extends AppDioMixin {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.get(
       path,
       queryParameters: queryParameters,
@@ -45,7 +45,7 @@ class AppDio extends AppDioMixin {
     String? signatureName,
     Hash hash = Hash.SHA256,
   }) async {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.get(
       path,
       queryParameters: queryParameters,
@@ -74,7 +74,7 @@ class AppDio extends AppDioMixin {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.post(
       path,
       queryParameters: queryParameters,
@@ -98,7 +98,7 @@ class AppDio extends AppDioMixin {
     String? signatureName,
     Hash hash = Hash.SHA256,
   }) async {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.post(
       path,
       queryParameters: queryParameters,
@@ -127,7 +127,7 @@ class AppDio extends AppDioMixin {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.put(
       path,
       queryParameters: queryParameters,
@@ -151,7 +151,7 @@ class AppDio extends AppDioMixin {
     String? signatureName,
     Hash hash = Hash.SHA256,
   }) async {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.put(
       path,
       queryParameters: queryParameters,
@@ -180,7 +180,7 @@ class AppDio extends AppDioMixin {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.patch(
       path,
       queryParameters: queryParameters,
@@ -204,7 +204,7 @@ class AppDio extends AppDioMixin {
     String? signatureName,
     Hash hash = Hash.SHA256,
   }) async {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.patch(
       path,
       queryParameters: queryParameters,
@@ -233,7 +233,7 @@ class AppDio extends AppDioMixin {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.delete(
       path,
       queryParameters: queryParameters,
@@ -256,7 +256,7 @@ class AppDio extends AppDioMixin {
     String? signatureName,
     Hash hash = Hash.SHA256,
   }) async {
-    dio.options.baseUrl = baseUrl ?? ApiManager.instance.baseUrl;
+    dio.options.baseUrl = baseUrl ?? ApiService.find.baseUrl;
     return dio.delete(
       path,
       queryParameters: queryParameters,

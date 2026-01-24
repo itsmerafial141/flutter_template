@@ -9,12 +9,13 @@ import "package:flutter_template/plugins/api/dio_mixin.dart";
 import "package:flutter_template/plugins/api/interceptors/dio_connectivity_request_retrier.dart";
 import "package:flutter_template/plugins/api/interceptors/refresh_token_interceptor.dart";
 import "package:flutter_template/plugins/api/interceptors/retry_interceptor.dart";
-import "package:flutter_template/shared/enums/flavors.dart";
+import "package:flutter_template/shared/services/flavor_servce.dart";
+import "package:get/get.dart";
 
 /// Main class for managing API requests
-class ApiManager {
-  /// Singleton instance of ApiManager
-  static final ApiManager _instance = ApiManager._internal();
+class ApiService extends GetxService {
+  /// Returns the singleton instance of ApiManager
+  static ApiService get find => Get.find<ApiService>();
 
   /// Base API URL
   late final String baseUrl;
@@ -34,12 +35,6 @@ class ApiManager {
   /// Indicates if the instance is initialized
   bool _isInitialized = false;
 
-  /// Private constructor
-  ApiManager._internal();
-
-  /// Returns the singleton instance of ApiManager
-  static ApiManager get instance => _instance;
-
   /// Returns the main API client instance
   ///
   /// **Usage Example:**
@@ -48,7 +43,7 @@ class ApiManager {
   /// ```
   static AppDioMixin get api {
     _checkInitialization();
-    return instance._apiClient;
+    return find._apiClient;
   }
 
   /// Sets the authentication token
@@ -62,7 +57,7 @@ class ApiManager {
   /// ```
   static set setToken(String value) {
     _checkInitialization();
-    instance._token = value;
+    find._token = value;
   }
 
   /// Retrieves the authentication token
@@ -76,7 +71,7 @@ class ApiManager {
   /// ```
   static String get getToken {
     _checkInitialization();
-    return instance._token;
+    return find._token;
   }
 
   /// Initializes the  API Manager
@@ -96,19 +91,20 @@ class ApiManager {
   ///   runApp(MyApp());
   /// }
   /// ```
-  static Future<void> initialize({
+  Future<ApiService> init({
     String? baseUrl,
     Dio? dioInstance,
     ApiConfig? config,
     Iterable<Interceptor>? interceptors,
   }) async {
-    _instance.baseUrl = baseUrl ?? Flavors.i.value.baseUrl;
-    _instance.config = config;
-    _instance.config?.baseUrl = baseUrl ?? Flavors.i.value.baseUrl;
-    _instance.dio = dioInstance ?? _instance.defaultDioInstance(baseUrl);
-    _instance._apiClient = AppDio(_instance.dio, config);
-    _instance._isInitialized = true;
-    _instance.dio.interceptors.addAll([..._defaultInterceptor, ...?interceptors]);
+    this.baseUrl = baseUrl ?? FlavorService.find.value.baseUrl;
+    this.config = config;
+    this.config?.baseUrl = baseUrl ?? FlavorService.find.value.baseUrl;
+    dio = dioInstance ?? defaultDioInstance(baseUrl);
+    _apiClient = AppDio(dio, config);
+    _isInitialized = true;
+    dio.interceptors.addAll([..._defaultInterceptor, ...?interceptors]);
+    return this;
   }
 
   /// Returns a list of default interceptors
@@ -118,10 +114,7 @@ class ApiManager {
       // TokenInterceptor(),
       RefreshTokenInterceptor(),
       RetryInterceptor(
-        requestRetrier: DioConnectivityRequestRetrier(
-          dio: _instance.dio,
-          connectivity: Connectivity(),
-        ),
+        requestRetrier: DioConnectivityRequestRetrier(dio: find.dio, connectivity: Connectivity()),
       ),
       // LoggerInterceptor(),
     ];
@@ -135,14 +128,14 @@ class ApiManager {
   /// **Returns:**
   /// - A new instance of Dio with the provided configuration.
   Dio defaultDioInstance([String? baseUrl]) {
-    return Dio(_instance.config);
+    return Dio(find.config);
   }
 
   /// Ensures the API Manager is initialized before use
   ///
   /// Throws an exception if ApiManager is not initialized.
   static void _checkInitialization() {
-    if (!_instance._isInitialized) {
+    if (!find._isInitialized) {
       throw Exception(
         " Api Manager is not initialized. Call ApiManager.initialize() in main.dart before using it.",
       );

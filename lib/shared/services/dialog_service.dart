@@ -8,8 +8,8 @@ import "package:get/get.dart";
 
 class DialogService extends GetxService {
   BuildContext get context => Get.context!;
-
-  static DialogService get instance => Get.find();
+  static DialogService get find => Get.find();
+  Future<DialogService> init() async => this;
 
   /// A private helper to show any dialog widget with the global glassmorphism effect.
   Future<void> showGlobalDialog({required Widget dialogContent, bool barrierDismissible = true}) {

@@ -3,9 +3,9 @@ import "dart:developer";
 
 import "package:dio/dio.dart";
 import "package:fast_rsa/fast_rsa.dart";
-import "package:flutter_template/plugins/api/api_manager.dart";
 import "package:flutter_template/plugins/api/api_security.dart";
 import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
+import "package:flutter_template/shared/services/api_service.dart";
 
 /// Security Interceptor
 /// This class handles API response security by verifying signatures
@@ -14,15 +14,15 @@ import "package:flutter_template/plugins/api/interceptors/api_interceptor.dart";
 /// An interceptor that verifies API response signatures to ensure data integrity.
 class SecurityInterceptor extends Interceptor {
   /// Retrieves the API interceptor configuration from  API Manager.
-  ApiInterceptor? configItc = ApiManager.instance.config?.configureInterceptor;
+  ApiInterceptor? configItc = ApiService.find.config?.configureInterceptor;
 
   /// Checks if security keys are initialized before verifying signatures.
   bool get _isSecurityKeyInitialized =>
-      ApiManager.instance.config?.security?.PRIVATE_KEY != null &&
-      ApiManager.instance.config?.security?.PUBLIC_KEY != null;
+      ApiService.find.config?.security?.PRIVATE_KEY != null &&
+      ApiService.find.config?.security?.PUBLIC_KEY != null;
 
   /// Retrieves the security configuration from  API Manager.
-  ApiSecurity? get security => ApiManager.instance.config?.security;
+  ApiSecurity? get security => ApiService.find.config?.security;
 
   /// Intercepts API responses and verifies the security signature.
   ///
